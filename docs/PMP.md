@@ -1,14 +1,14 @@
 # Project Management Plan (PMP)
 
 **Team:** Serpent (Group 11, Section 1)  
-**Last updated:** 2026-11-15
+**Last updated:** 2026-11-29
 
 | Section | Content | Required by | Status |
 |---|---|---|---|
 | PMP-1 | Project, Jira setup, team and roles | Week 5 | Done |
 | PMP-2 | Work packages (epics) and sprint plan | Week 5 / 6 | Done |
 | PMP-3 | Progress review: mid-term (v0.1) | Week 7 | Done (status as of 15 Nov; updated at v0.1) |
-| PMP-4 | Progress review: v0.2 | Week 9 | Not started |
+| PMP-4 | Progress review: v0.2 | Week 9 | Done (status as of 29 Nov) |
 | PMP-5 | Progress review: final (v1.0) | Week 11 | Not started |
 | PMP-6 | Retrospective | Week 12 | Not started |
 
@@ -116,13 +116,35 @@ Two-week sprints aligned with the course schedule.
 
 ## PMP-4. Progress Review: v0.2
 
-**Jira board screenshot:**  
+**Status as of:** 2026-11-29 (end of Week 9). Sprint 2 is still open; release v0.1 (planned for Week 8) has not been tagged yet, and Sprint 3 has not started.
 
-| Epic | Planned for this point | Status (Done / In progress / Not started) |
+**Jira board screenshot:**
+
+![Jira board, Sprint 2, 2026-11-29](img/pmp4-jira-board.png)
+
+**In numbers:** Sprint 2 has 24 tasks – 13 Done, 11 To Do. No new pull requests were merged after 2026-11-15. The backend of M1–M4 is complete and tested (50 backend tests, 20 frontend tests, backend branch coverage 74 %); the frontend pages, the remaining tests and the first E2E test of Sprint 2 are open. None of the 19 Sprint 3 tasks (M5–M8, PMP-4) has started.
+
+| Epic | Planned for this point (end of Week 9) | Status (Done / In progress / Not started) |
 |---|---|---|
-| | | |
+| SRS, DESIGN | Final versions (Week 6) | Done |
+| PMP-1, PMP-2, PMP-3 | Project, plan, mid-term review | Done |
+| PMP-4 | Progress review at Week 9 | Done (this section) |
+| M1 – Login and roles | Complete, with login page and E2E login test (v0.1) | In progress – backend done (SCRUM-26, 27, 28, 98); login page and routing (SCRUM-29), tests and E2E (SCRUM-31) open |
+| M2 – Linking specialists | Complete (v0.1) | In progress – API and access check done (SCRUM-36, 48); pages and API tests (SCRUM-49, 50, 51) open |
+| M3 – Weekly schedule | Complete (v0.1) | In progress – events API done (SCRUM-37); access rules, weekly view and tests (SCRUM-39, 40, 41) open |
+| M4 – Tasks | Complete (v0.1) | In progress – tasks API and assign form done (SCRUM-68, 69); task lists, tests and E2E (SCRUM-70, 71, 72) open |
+| M5 – Specialist entries | Entries API and access rules in progress (Sprint 3) | Not started – behind plan |
+| M6 – Documents | Upload and download API in progress (Sprint 3) | Not started – behind plan |
+| M7 – Weekly statistics | Statistics API in progress (Sprint 3) | Not started – behind plan |
+| M8 – Role-based AI summary | AI client with mock mode in progress (Sprint 3) | Not started – behind plan |
 
 **Changes to the plan (if any):**
+
+1. **Two weeks without progress (16–29 Nov).** During the mid-term exam period no work was done on the project, and the weekly team meetings of 22 and 29 November were not held. As a result, release v0.1 and the first E2E test in CI (Week 8) were missed, and Sprint 3 did not start on 22 November.
+2. **Sprint 2 extended to 2026-12-03.** Sprint 2 stays open until its 11 remaining tasks are done, so that the work is not mixed with Sprint 3. Recovery plan: frontend foundation (SCRUM-29) on 30 Nov; all Sprint 2 pull requests open by 2 Dec, 20:00; release v0.1 tagged on 3 Dec.
+3. **Sprint 3 starts in parallel on 1 Dec.** The backend APIs of M5–M8 depend only on the existing middleware, so they are started before the Sprint 2 frontend is finished (the same backend-first approach that worked in Week 7). Release v0.2 (Week 10, 6 Dec) remains the target; items that are not finished by then move to Sprint 4 and are reported in PMP-5.
+4. **Workload rebalanced for Sprint 3.** As agreed on 2026-11-08, Sprint 3 tasks are rebalanced so that every member has backend and frontend work; the new owners are set at Sprint 3 planning and updated in Jira and in the PMP-2 table.
+5. **Process changes.** The project manager checks Jira and open pull requests every day until v0.2, and the team meeting on Sunday 6 Dec reviews v0.2.
 
 ---
 
