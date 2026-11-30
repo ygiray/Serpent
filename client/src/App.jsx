@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import RequireRole from './components/RequireRole';
 import Login from './pages/Login';
+import Documents from './pages/Documents';
 
 function App() {
   return (
@@ -48,6 +49,16 @@ function App() {
             element={
               <RequireRole allowedRoles={['parent', 'specialist']}>
                 <div>Etkinlik Yönetimi</div>
+              </RequireRole>
+            }
+          />
+
+          {/* Belgeler (M6): sadece Veli ve Uzman, çocuk göremez */}
+          <Route
+            path="/children/:childId/documents"
+            element={
+              <RequireRole allowedRoles={['parent', 'specialist']}>
+                <Documents />
               </RequireRole>
             }
           />
