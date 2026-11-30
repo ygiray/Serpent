@@ -13,34 +13,47 @@ function App() {
           <Route path="/" element={<Navigate to="/login" replace />} />
 
           {/* Sadece Veli (Parent) erişebilir */}
-          <Route 
-            path="/parent-dashboard" 
+          <Route
+            path="/parent-dashboard"
             element={
               <RequireRole allowedRoles={['parent']}>
                 <div>Veli Paneli (Burayı diğer arkadaşlar dolduracak)</div>
               </RequireRole>
-            } 
+            }
           />
 
           {/* Sadece Uzman (Specialist) erişebilir */}
-          <Route 
-            path="/specialist-dashboard" 
+          <Route
+            path="/specialist-dashboard"
             element={
               <RequireRole allowedRoles={['specialist']}>
                 <div>Uzman Paneli</div>
               </RequireRole>
-            } 
+            }
+          />
+
+          {/* Sadece Çocuk (Child) erişebilir */}
+          <Route
+            path="/child-dashboard"
+            element={
+              <RequireRole allowedRoles={['child']}>
+                <div>Çocuk Paneli</div>
+              </RequireRole>
+            }
           />
 
           {/* Veli ve Uzman ortak erişebilir */}
-          <Route 
-            path="/events" 
+          <Route
+            path="/events"
             element={
               <RequireRole allowedRoles={['parent', 'specialist']}>
                 <div>Etkinlik Yönetimi</div>
               </RequireRole>
-            } 
+            }
           />
+
+          {/* Bilinmeyen adresler ana sayfaya döner */}
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>
