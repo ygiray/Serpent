@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import RequireRole from './components/RequireRole';
 import Login from './pages/Login';
+import ChildTasks from './pages/ChildTasks';
 
 function App() {
   return (
@@ -37,7 +38,7 @@ function App() {
             path="/child-dashboard"
             element={
               <RequireRole allowedRoles={['child']}>
-                <div>Çocuk Paneli</div>
+                <ChildTasks />
               </RequireRole>
             }
           />
