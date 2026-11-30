@@ -4,11 +4,13 @@ const getToken = () => localStorage.getItem('token');
 // Normal fetch'in üzerine token ekleyen yardımcı fonksiyon
 export async function fetchWithToken(endpoint, options = {}) {
   const token = getToken();
-  
-  const headers = {
-    'Content-Type': 'application/json',
-    ...options.headers,
-  };
+
+  const headers = { ...options.headers };
+
+  // Dosya yüklemede (FormData) Content-Type'ı tarayıcı kendisi koyar
+  if (!(options.body instanceof FormData)) {
+    headers['Content-Type'] = 'application/json';
+  }
 
   if (token) {
     headers['Authorization'] = `Bearer ${token}`;
@@ -19,10 +21,10 @@ export async function fetchWithToken(endpoint, options = {}) {
     headers,
   });
 
-  // Eğer token süresi dolmuşsa (401), kullanıcıyı dışarı atabiliriz
+  // Token süresi dolmuşsa (401) kullanıcıyı giriş sayfasına at
   if (response.status === 401 && endpoint !== '/api/auth/login') {
     localStorage.removeItem('token');
-    window.location.href = '/login'; 
+    window.location.href = '/login';
   }
 
   return response;
