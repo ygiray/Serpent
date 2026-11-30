@@ -38,13 +38,10 @@ function App() {
             path="/child-dashboard"
             element={
               <RequireRole allowedRoles={['child']}>
-                <div>Çocuk Paneli</div>
+                <ChildTasks />
               </RequireRole>
             }
           />
-
-          {/* SCRUM-70: Çocuğun görev listesi */}
-          <Route path="/child-tasks" element={<RequireRole allowedRoles={['child']}><ChildTasks /></RequireRole>} />
 
           {/* Veli ve Uzman ortak erişebilir */}
           <Route
