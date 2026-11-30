@@ -1,30 +1,63 @@
-import { useEffect, useState } from 'react';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
+import RequireRole from './components/RequireRole';
+import Login from './pages/Login';
 
-// Walking skeleton: calls the backend health endpoint and shows the result.
-export default function App() {
-  const [health, setHealth] = useState(null);
-  const [error, setError] = useState(null);
-
-  useEffect(() => {
-    fetch('/api/health')
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json();
-      })
-      .then(setHealth)
-      .catch((err) => setError(err.message));
-  }, []);
-
+function App() {
   return (
-    <main style={{ fontFamily: 'sans-serif', padding: '2rem' }}>
-      <h1>Serpent – Child Development Platform</h1>
-      {error && <p role="alert">Backend not reachable: {error}</p>}
-      {!error && !health && <p>Connecting to backend…</p>}
-      {health && (
-        <p>
-          Backend status: <strong>{health.status}</strong> ({health.app} v{health.version})
-        </p>
-      )}
-    </main>
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          {/* Herkesin erişebileceği sayfalar */}
+          <Route path="/login" element={<Login />} />
+          <Route path="/" element={<Navigate to="/login" replace />} />
+
+          {/* Sadece Veli (Parent) erişebilir */}
+          <Route
+            path="/parent-dashboard"
+            element={
+              <RequireRole allowedRoles={['parent']}>
+                <div>Veli Paneli (Burayı diğer arkadaşlar dolduracak)</div>
+              </RequireRole>
+            }
+          />
+
+          {/* Sadece Uzman (Specialist) erişebilir */}
+          <Route
+            path="/specialist-dashboard"
+            element={
+              <RequireRole allowedRoles={['specialist']}>
+                <div>Uzman Paneli</div>
+              </RequireRole>
+            }
+          />
+
+          {/* Sadece Çocuk (Child) erişebilir */}
+          <Route
+            path="/child-dashboard"
+            element={
+              <RequireRole allowedRoles={['child']}>
+                <div>Çocuk Paneli</div>
+              </RequireRole>
+            }
+          />
+
+          {/* Veli ve Uzman ortak erişebilir */}
+          <Route
+            path="/events"
+            element={
+              <RequireRole allowedRoles={['parent', 'specialist']}>
+                <div>Etkinlik Yönetimi</div>
+              </RequireRole>
+            }
+          />
+
+          {/* Bilinmeyen adresler ana sayfaya döner */}
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   );
 }
+
+export default App;
