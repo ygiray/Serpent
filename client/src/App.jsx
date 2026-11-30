@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import RequireRole from './components/RequireRole';
 import Login from './pages/Login';
+import ChildTasks from './pages/ChildTasks';
 
 function App() {
   return (
@@ -41,6 +42,9 @@ function App() {
               </RequireRole>
             }
           />
+
+          {/* SCRUM-70: Çocuğun görev listesi */}
+          <Route path="/child-tasks" element={<RequireRole allowedRoles={['child']}><ChildTasks /></RequireRole>} />
 
           {/* Veli ve Uzman ortak erişebilir */}
           <Route
