@@ -7,6 +7,8 @@ import ChildTasks from './pages/ChildTasks';
 import AssignedTasks from './pages/AssignedTasks';
 import TaskAssignment from './pages/TaskAssignment';
 import WeeklySchedule from './pages/WeeklySchedule';
+import ParentDashboard from './pages/ParentDashboard';
+import LinkedSpecialists from './pages/LinkedSpecialists';
 
 function App() {
   return (
@@ -17,12 +19,22 @@ function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/" element={<Navigate to="/login" replace />} />
 
-          {/* Sadece Veli (Parent) erişebilir */}
+                   {/* Sadece Veli (Parent) erişebilir */}
           <Route
             path="/parent-dashboard"
             element={
               <RequireRole allowedRoles={['parent']}>
-                <div>Veli Paneli (Burayı diğer arkadaşlar dolduracak)</div>
+                <ParentDashboard />
+              </RequireRole>
+            }
+          />
+
+          {/* Bağlı uzmanlar (M2 – SCRUM-49): sadece Veli */}
+          <Route
+            path="/children/:childId/links"
+            element={
+              <RequireRole allowedRoles={['parent']}>
+                <LinkedSpecialists />
               </RequireRole>
             }
           />
