@@ -1,10 +1,4 @@
-import {
-  BrowserRouter,
-  Routes,
-  Route,
-  Navigate,
-  Link
-} from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import RequireRole from './components/RequireRole';
 import Login from './pages/Login';
@@ -26,12 +20,7 @@ function App() {
             path="/parent-dashboard"
             element={
               <RequireRole allowedRoles={['parent']}>
-                <div>
-                  <div>Veli Paneli (Burayı diğer arkadaşlar dolduracak)</div>
-                  <p>
-                    <Link to="/tasks/assign">Assign Task</Link>
-                  </p>
-                </div>
+                <div>Veli Paneli (Burayı diğer arkadaşlar dolduracak)</div>
               </RequireRole>
             }
           />
@@ -41,12 +30,7 @@ function App() {
             path="/specialist-dashboard"
             element={
               <RequireRole allowedRoles={['specialist']}>
-                <div>
-                  <div>Uzman Paneli</div>
-                  <p>
-                    <Link to="/tasks/assign">Assign Task</Link>
-                  </p>
-                </div>
+                <div>Uzman Paneli</div>
               </RequireRole>
             }
           />
