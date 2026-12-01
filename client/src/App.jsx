@@ -3,8 +3,8 @@ import { AuthProvider } from './context/AuthContext';
 import RequireRole from './components/RequireRole';
 import Login from './pages/Login';
 import Documents from './pages/Documents';
-
 import ChildTasks from './pages/ChildTasks';
+import TaskAssignment from './pages/TaskAssignment';
 
 function App() {
   return (
@@ -51,6 +51,16 @@ function App() {
             element={
               <RequireRole allowedRoles={['parent', 'specialist']}>
                 <div>Etkinlik Yönetimi</div>
+              </RequireRole>
+            }
+          />
+
+          {/* Görev atama (M4 – SCRUM-69) */}
+          <Route
+            path="/tasks/assign"
+            element={
+              <RequireRole allowedRoles={['parent', 'specialist']}>
+                <TaskAssignment />
               </RequireRole>
             }
           />
