@@ -6,6 +6,7 @@ import Documents from './pages/Documents';
 import ChildTasks from './pages/ChildTasks';
 import AssignedTasks from './pages/AssignedTasks';
 import TaskAssignment from './pages/TaskAssignment';
+import WeeklySchedule from './pages/WeeklySchedule';
 
 function App() {
   return (
@@ -48,10 +49,10 @@ function App() {
 
           {/* Veli ve Uzman ortak erişebilir */}
           <Route
-            path="/events"
+            path="/events"                
             element={
-              <RequireRole allowedRoles={['parent', 'specialist']}>
-                <div>Etkinlik Yönetimi</div>
+              <RequireRole allowedRoles={['parent', 'specialist', 'child']}>
+            <WeeklySchedule />
               </RequireRole>
             }
           />
