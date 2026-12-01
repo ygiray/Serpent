@@ -6,6 +6,7 @@ import Login from './pages/Login';
 import Documents from './pages/Documents';
 
 import ChildTasks from './pages/ChildTasks';
+import AssignedTasks from './pages/AssignedTasks';
 main
 
 function App() {
@@ -67,7 +68,17 @@ function App() {
             }
           />
 
-          {/* Bilinmeyen adresler ana sayfaya döner */}
+          {/* M4 – Assigned task status list (SCRUM-71) */}
+          <Route
+            path="/tasks/assigned"
+            element={
+              <RequireRole allowedRoles={['parent', 'specialist']}>
+                <AssignedTasks />
+              </RequireRole>
+            }
+          />
+          
+         {/* Bilinmeyen adresler ana sayfaya döner */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
