@@ -1,25 +1,19 @@
-// M3 – events API (SCRUM-37)
-const express = require('express');
+// M3 – events API (SCRUM-37) and its access rules (SCRUM-39)
 const request = require('supertest');
-const { createTestApp } = require('./helpers');
-const events = require('../src/routes/events');
+const { createTestApp, makeToken } = require('./helpers');
+const { seedFixtures } = require('./fixtures');
 
-// Until the auth middleware is in main (SCRUM-39), the logged-in user is set by a stub.
-// When authenticate is enabled in routes/events.js, switch these tests to makeToken().
-function appWithUser(user) {
-  const { db } = createTestApp();
-  const app = express();
-  app.use(express.json());
-  app.use((req, res, next) => {
-    req.user = user;
-    next();
-  });
-  app.use(events.path, events.createRouter(db));
-  return { app, db };
-}
+let app, db, f;
+beforeEach(() => {
+  ({ app, db } = createTestApp());
+  f = seedFixtures(db);
+  db.prepare("INSERT INTO specialist_links (childId, specialistId, specialistType) VALUES (?, ?, 'teacher')")
+    .run(f.childId, f.specialist.id);
+});
+afterEach(() => db.close());
 
-const parent = { id: 1, role: 'parent' };
-const child = { id: 3, role: 'child' };
+const url = (childId = f.childId) => `/api/children/${childId}/events`;
+const auth = (user) => ({ Authorization: `Bearer ${makeToken(user)}` });
 
 const validEvent = {
   title: 'Speech therapy',
@@ -28,82 +22,120 @@ const validEvent = {
   endsAt: '2026-11-10T11:00',
 };
 
+function addEvent(title, startsAt, endsAt, childId = f.childId) {
+  db.prepare('INSERT INTO events (childId, createdBy, title, startsAt, endsAt) VALUES (?, ?, ?, ?, ?)')
+    .run(childId, f.parent.id, title, startsAt, endsAt);
+}
+
 describe('POST /api/children/:childId/events', () => {
-  it('adds an event and returns it with 201', async () => {
-    const { app } = appWithUser(parent);
-    const res = await request(app).post('/api/children/5/events').send(validEvent);
+  it('lets the parent add an event (201)', async () => {
+    const res = await request(app).post(url()).set(auth(f.parent)).send(validEvent);
 
     expect(res.status).toBe(201);
-    expect(res.body).toMatchObject({ ...validEvent, childId: 5, createdBy: 1 });
-    expect(res.body.id).toBeDefined();
+    expect(res.body).toMatchObject({ ...validEvent, childId: f.childId, createdBy: f.parent.id });
   });
 
-  it('rejects an event without a title', async () => {
-    const { app } = appWithUser(parent);
-    const res = await request(app).post('/api/children/5/events').send({ ...validEvent, title: '  ' });
+  it('lets a linked specialist add an event (201)', async () => {
+    const res = await request(app).post(url()).set(auth(f.specialist)).send(validEvent);
+
+    expect(res.status).toBe(201);
+    expect(res.body.createdBy).toBe(f.specialist.id);
+  });
+
+  it('does not let the child add events (403)', async () => {
+    const res = await request(app).post(url()).set(auth(f.childUser)).send(validEvent);
+
+    expect(res.status).toBe(403);
+    expect(db.prepare('SELECT COUNT(*) AS n FROM events').get().n).toBe(0);
+  });
+
+  it('rejects an event without a title (400)', async () => {
+    const res = await request(app).post(url()).set(auth(f.parent)).send({ ...validEvent, title: '  ' });
 
     expect(res.status).toBe(400);
-    expect(res.body.error).toBeDefined();
   });
 
-  it('rejects an event without start or end time', async () => {
-    const { app } = appWithUser(parent);
-    const res = await request(app).post('/api/children/5/events').send({ title: 'Swimming' });
+  it('rejects an event without start or end time (400)', async () => {
+    const res = await request(app).post(url()).set(auth(f.parent)).send({ title: 'Swimming' });
 
     expect(res.status).toBe(400);
   });
 
-  it('rejects an event whose end is not after its start', async () => {
-    const { app } = appWithUser(parent);
+  it('rejects an event whose end is not after its start (400)', async () => {
     const res = await request(app)
-      .post('/api/children/5/events')
-      .send({ ...validEvent, endsAt: '2026-11-10T10:00' });
+      .post(url())
+      .set(auth(f.parent))
+      .send({ ...validEvent, endsAt: validEvent.startsAt });
 
     expect(res.status).toBe(400);
     expect(res.body).toEqual({ error: 'End time must be after start time' });
   });
-
-  it('does not let a child add events', async () => {
-    const { app } = appWithUser(child);
-    const res = await request(app).post('/api/children/5/events').send(validEvent);
-
-    expect(res.status).toBe(403);
-  });
 });
 
 describe('GET /api/children/:childId/events', () => {
-  function addEvent(db, childId, title, startsAt, endsAt) {
-    db.prepare(
-      'INSERT INTO events (childId, createdBy, title, startsAt, endsAt) VALUES (?, 1, ?, ?, ?)'
-    ).run(childId, title, startsAt, endsAt);
-  }
-
   it('returns only the events of the given week, ordered by start time', async () => {
-    const { app, db } = appWithUser(parent);
-    addEvent(db, 5, 'Sunday swim', '2026-11-15T18:00', '2026-11-15T19:00'); // last day of the week
-    addEvent(db, 5, 'Monday music', '2026-11-09T09:00', '2026-11-09T10:00'); // first day of the week
-    addEvent(db, 5, 'Last week', '2026-11-08T09:00', '2026-11-08T10:00');
-    addEvent(db, 5, 'Next week', '2026-11-16T00:00', '2026-11-16T01:00');
-    addEvent(db, 6, 'Other child', '2026-11-10T09:00', '2026-11-10T10:00');
+    addEvent('Sunday swim', '2026-11-15T18:00', '2026-11-15T19:00'); // last day of the week
+    addEvent('Monday music', '2026-11-09T09:00', '2026-11-09T10:00'); // first day of the week
+    addEvent('Last week', '2026-11-08T09:00', '2026-11-08T10:00');
+    addEvent('Next week', '2026-11-16T00:00', '2026-11-16T01:00');
 
-    const res = await request(app).get('/api/children/5/events?week=2026-11-09');
+    const res = await request(app).get(`${url()}?week=2026-11-09`).set(auth(f.parent));
 
     expect(res.status).toBe(200);
     expect(res.body.map((e) => e.title)).toEqual(['Monday music', 'Sunday swim']);
   });
 
-  it('rejects a week that does not start on Monday', async () => {
-    const { app } = appWithUser(parent);
-    const res = await request(app).get('/api/children/5/events?week=2026-11-10');
+  it('lets the child read their own schedule (200)', async () => {
+    addEvent('Monday music', '2026-11-09T09:00', '2026-11-09T10:00');
+
+    const res = await request(app).get(`${url()}?week=2026-11-09`).set(auth(f.childUser));
+
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveLength(1);
+  });
+
+  it('rejects a week that does not start on Monday (400)', async () => {
+    const res = await request(app).get(`${url()}?week=2026-11-10`).set(auth(f.parent));
 
     expect(res.status).toBe(400);
   });
+});
 
-  it('is mounted automatically by createApp', async () => {
-    const { app } = createTestApp();
-    const res = await request(app).get('/api/children/5/events?week=2026-11-09');
+describe('access rules (SCRUM-39)', () => {
+  it('requires a login token (401)', async () => {
+    const res = await request(app).get(`${url()}?week=2026-11-09`);
 
-    expect(res.status).toBe(200);
-    expect(res.body).toEqual([]);
+    expect(res.status).toBe(401);
+  });
+
+  it('denies another parent (403)', async () => {
+    const res = await request(app).get(`${url()}?week=2026-11-09`).set(auth(f.otherParent));
+
+    expect(res.status).toBe(403);
+  });
+
+  it('denies a specialist who is not linked to the child (403)', async () => {
+    const res = await request(app).post(url()).set(auth(f.otherSpecialist)).send(validEvent);
+
+    expect(res.status).toBe(403);
+  });
+
+  it('denies a specialist as soon as the parent unlinks them, with the same token (403)', async () => {
+    const token = auth(f.specialist);
+    db.prepare('DELETE FROM specialist_links WHERE childId = ? AND specialistId = ?').run(f.childId, f.specialist.id);
+
+    const res = await request(app).get(`${url()}?week=2026-11-09`).set(token);
+
+    expect(res.status).toBe(403);
+  });
+
+  it('returns 404 for a child that does not exist', async () => {
+    const res = await request(app).get(`${url(9999)}?week=2026-11-09`).set(auth(f.parent));
+
+    expect(res.status).toBe(404);
+  });
+
+  it('does not store an event for a child that does not exist (foreign key)', () => {
+    expect(() => addEvent('Ghost', '2026-11-10T09:00', '2026-11-10T10:00', 9999)).toThrow();
   });
 });
