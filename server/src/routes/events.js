@@ -1,10 +1,12 @@
-// M3 – Weekly schedule (SCRUM-37)
+// M3 – Weekly schedule (SCRUM-37, access rules SCRUM-39)
 // GET  /api/children/:childId/events?week=YYYY-MM-DD   events of one week (week = date of its Monday)
 // POST /api/children/:childId/events                   add an event { title, description?, startsAt, endsAt }
+//
+// Access: parent of the child, a currently linked specialist, or the child themself may read.
+// Only the parent and linked specialists may add events; the child only reads (FR-M3-05).
 const express = require('express');
-// Access control (SCRUM-39): enable when middleware/auth.js and middleware/childAccess.js are in main.
-// const { authenticate, requireRole } = require('../middleware/auth');
-// const { requireChildAccess } = require('../middleware/childAccess');
+const { authenticate, requireRole } = require('../middleware/auth');
+const { requireChildAccess } = require('../middleware/childAccess');
 
 // '2026-11-10T09:00' (seconds are optional)
 const DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/;
@@ -29,16 +31,10 @@ module.exports = {
   createRouter(db) {
     const router = express.Router({ mergeParams: true });
 
-    // router.use(authenticate, requireChildAccess(db));
-
-    router.use((req, res, next) => {
-      const childId = Number(req.params.childId);
-      if (!Number.isInteger(childId) || childId <= 0) {
-        return res.status(400).json({ error: 'Invalid childId' });
-      }
-      req.childId = childId;
-      next();
-    });
+    // No token: 401. No access to this child: 403. Unknown child: 404.
+    // The link is read from the database on every request, so an unlinked
+    // specialist loses access at once (FR-M2-05).
+    router.use(authenticate, requireChildAccess(db));
 
     // Events of one week, ordered by start time (FR-M3-03, FR-M3-05)
     router.get('/', (req, res) => {
@@ -61,19 +57,12 @@ module.exports = {
           WHERE childId = ? AND startsAt >= ? AND startsAt < ?
           ORDER BY startsAt, id
         `)
-        .all(req.childId, week, end.toISOString().slice(0, 10));
+        .all(req.child.id, week, end.toISOString().slice(0, 10));
       res.json(events);
     });
 
-    // Add an event (FR-M3-01, FR-M3-02). Only parents and linked specialists.
-    router.post('/', /* requireRole('parent', 'specialist'), */ (req, res) => {
-      if (!req.user) {
-        return res.status(401).json({ error: 'Authentication required' });
-      }
-      if (!['parent', 'specialist'].includes(req.user.role)) {
-        return res.status(403).json({ error: 'Only parents and specialists can add events' });
-      }
-
+    // Add an event (FR-M3-01, FR-M3-02). A child gets 403.
+    router.post('/', requireRole('parent', 'specialist'), (req, res) => {
       const { title, description, startsAt, endsAt } = req.body || {};
 
       if (typeof title !== 'string' || !title.trim()) {
@@ -94,7 +83,7 @@ module.exports = {
           INSERT INTO events (childId, createdBy, title, description, startsAt, endsAt)
           VALUES (?, ?, ?, ?, ?, ?)
         `)
-        .run(req.childId, req.user.id, title.trim(), description || null, startsAt, endsAt);
+        .run(req.child.id, req.user.id, title.trim(), description || null, startsAt, endsAt);
 
       const event = db.prepare('SELECT * FROM events WHERE id = ?').get(info.lastInsertRowid);
       res.status(201).json(event);
