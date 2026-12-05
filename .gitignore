@@ -5,3 +5,5 @@ coverage/
 .env
 .DS_Store
 uploads/
+test-results/
+playwright-report/
