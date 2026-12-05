@@ -38,6 +38,8 @@ export default function ParentDashboard() {
           <Link to={`/children/${child.id}/links`}>Bağlı uzmanlar</Link>
           {' · '}
           <Link to={`/children/${child.id}/documents`}>Belgeler</Link>
+                    {' · '}
+          <Link to={`/children/${child.id}/summary`}>Yapay zekâ özeti</Link>
         </section>
       ))}
     </div>
