@@ -9,6 +9,7 @@ import TaskAssignment from './pages/TaskAssignment';
 import WeeklySchedule from './pages/WeeklySchedule';
 import ParentDashboard from './pages/ParentDashboard';
 import LinkedSpecialists from './pages/LinkedSpecialists';
+import AiSummary from './pages/AiSummary';
 
 function App() {
   return (
@@ -75,6 +76,15 @@ function App() {
             element={
               <RequireRole allowedRoles={['parent', 'specialist']}>
                 <TaskAssignment />
+              </RequireRole>
+            }
+          />
+           {/* Yapay zekâ özeti (M8 – SCRUM-91): Veli ve bağlı Uzman, çocuk göremez */}
+          <Route
+            path="/children/:childId/summary"
+            element={
+              <RequireRole allowedRoles={['parent', 'specialist']}>
+                <AiSummary />
               </RequireRole>
             }
           />
