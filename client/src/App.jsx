@@ -8,6 +8,7 @@ import AssignedTasks from './pages/AssignedTasks';
 import TaskAssignment from './pages/TaskAssignment';
 import WeeklySchedule from './pages/WeeklySchedule';
 import ParentDashboard from './pages/ParentDashboard';
+import SpecialistDashboard from './pages/SpecialistDashboard';
 import LinkedSpecialists from './pages/LinkedSpecialists';
 import AiSummary from './pages/AiSummary';
 import Entries from './pages/Entries';
@@ -46,7 +47,7 @@ function App() {
             path="/specialist-dashboard"
             element={
               <RequireRole allowedRoles={['specialist']}>
-                <div>Uzman Paneli</div>
+                <SpecialistDashboard />
               </RequireRole>
             }
           />
