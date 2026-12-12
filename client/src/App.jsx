@@ -10,6 +10,7 @@ import WeeklySchedule from './pages/WeeklySchedule';
 import ParentDashboard from './pages/ParentDashboard';
 import LinkedSpecialists from './pages/LinkedSpecialists';
 import AiSummary from './pages/AiSummary';
+import Entries from './pages/Entries';
 
 function App() {
   return (
@@ -98,6 +99,8 @@ function App() {
               </RequireRole>
             }
           />
+
+          <Route path="/children/:childId/entries" element={<RequireRole allowedRoles={['parent', 'specialist']}><Entries /></RequireRole>} />{/* M5 – Uzman notları (SCRUM-75) */}
 
           {/* M4 – Assigned task status list (SCRUM-71) */}
           <Route
