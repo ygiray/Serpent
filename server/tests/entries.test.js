@@ -1,0 +1,101 @@
+// M5 – Specialist entries API (SCRUM-73)
+const request = require('supertest');
+const { createTestApp, makeToken } = require('./helpers');
+const { seedFixtures } = require('./fixtures');
+
+let app, db, f;
+beforeEach(() => {
+  ({ app, db } = createTestApp());
+  f = seedFixtures(db);
+  db.prepare("INSERT INTO specialist_links (childId, specialistId, specialistType) VALUES (?, ?, 'psychologist')")
+    .run(f.childId, f.specialist.id);
+});
+
+const as = (user) => ({ Authorization: `Bearer ${makeToken(user)}` });
+const url = () => `/api/children/${f.childId}/entries`;
+const ENTRY = { entryDate: '2026-12-10', text: 'Read a short story aloud without help.', developmentArea: 'language' };
+const add = (body = ENTRY, user = f.specialist) => request(app).post(url()).set(as(user)).send(body);
+
+describe('POST entries (FR-M5-01)', () => {
+  it('lets a linked specialist add an entry', async () => {
+    const res = await add();
+    expect(res.status).toBe(201);
+    expect(res.body).toMatchObject({
+      entryDate: '2026-12-10',
+      text: 'Read a short story aloud without help.',
+      developmentArea: 'language',
+      specialistId: f.specialist.id,
+      authorName: 'Linked Specialist',
+      specialistType: 'psychologist',
+      isEdited: false,
+      updatedAt: null,
+    });
+  });
+
+  it('accepts an entry without a development area', async () => {
+    const res = await add({ entryDate: '2026-12-10', text: 'Calm morning.' });
+    expect(res.status).toBe(201);
+    expect(res.body.developmentArea).toBeNull();
+  });
+
+  it('rejects a missing or invalid date, empty text and an unknown area', async () => {
+    expect((await add({ text: 'No date' })).status).toBe(400);
+    expect((await add({ entryDate: '2026-02-30', text: 'Bad date' })).status).toBe(400);
+    expect((await add({ entryDate: '2026-12-10', text: '   ' })).status).toBe(400);
+    expect((await add({ ...ENTRY, developmentArea: 'music' })).status).toBe(400);
+  });
+
+  it('does not let a parent add an entry', async () => {
+    expect((await add(ENTRY, f.parent)).status).toBe(403);
+  });
+});
+
+describe('GET entries (FR-M5-02)', () => {
+  it('shows the parent and the specialist the entries, newest first', async () => {
+    await add({ ...ENTRY, entryDate: '2026-12-01', text: 'Older' });
+    await add({ ...ENTRY, entryDate: '2026-12-09', text: 'Newer' });
+
+    for (const user of [f.parent, f.specialist]) {
+      const res = await request(app).get(url()).set(as(user));
+      expect(res.status).toBe(200);
+      expect(res.body.map((e) => e.text)).toEqual(['Newer', 'Older']);
+      expect(res.body[0]).toMatchObject({ authorName: 'Linked Specialist', specialistType: 'psychologist' });
+    }
+  });
+});
+
+describe('PATCH entries (FR-M5-03, FR-M5-04)', () => {
+  it('lets the author edit and marks the entry as edited with the time', async () => {
+    const created = (await add()).body;
+    const res = await request(app).patch(`${url()}/${created.id}`).set(as(f.specialist))
+      .send({ text: 'Read a story aloud and answered questions about it.' });
+
+    expect(res.status).toBe(200);
+    expect(res.body.text).toBe('Read a story aloud and answered questions about it.');
+    expect(res.body.isEdited).toBe(true);
+    expect(res.body.updatedAt).toEqual(expect.any(String));
+    expect(res.body.entryDate).toBe('2026-12-10'); // unchanged fields are kept
+  });
+
+  it('rejects edits from anyone but the author with 403', async () => {
+    db.prepare("INSERT INTO specialist_links (childId, specialistId, specialistType) VALUES (?, ?, 'teacher')")
+      .run(f.childId, f.otherSpecialist.id);
+    const created = (await add()).body;
+
+    for (const user of [f.otherSpecialist, f.parent]) {
+      const res = await request(app).patch(`${url()}/${created.id}`).set(as(user)).send({ text: 'Changed' });
+      expect(res.status).toBe(403);
+    }
+    const list = await request(app).get(url()).set(as(f.parent));
+    expect(list.body[0].isEdited).toBe(false);
+  });
+
+  it('rejects an empty or invalid edit and an unknown entry', async () => {
+    const created = (await add()).body;
+    const patch = (id, body) => request(app).patch(`${url()}/${id}`).set(as(f.specialist)).send(body);
+
+    expect((await patch(created.id, {})).status).toBe(400);
+    expect((await patch(created.id, { entryDate: 'yesterday' })).status).toBe(400);
+    expect((await patch(999, { text: 'x' })).status).toBe(404);
+  });
+});
