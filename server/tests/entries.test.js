@@ -99,3 +99,62 @@ describe('PATCH entries (FR-M5-03, FR-M5-04)', () => {
     expect((await patch(999, { text: 'x' })).status).toBe(404);
   });
 });
+
+
+// SCRUM-74 – Children must not access specialist entries.
+describe('Child access to entries (FR-M5-05)', () => {
+  it('FR-M5-05: rejects child GET requests with 403', async () => {
+    const created = await add();
+    expect(created.status).toBe(201);
+
+    const res = await request(app)
+      .get(url())
+      .set(as(f.childUser));
+
+    expect(res.status).toBe(403);
+    expect(res.body).toEqual({
+      error: 'Not allowed for your role'
+    });
+  });
+
+  it('FR-M5-05: rejects child POST requests with 403', async () => {
+    const res = await add(ENTRY, f.childUser);
+
+    expect(res.status).toBe(403);
+    expect(res.body).toEqual({
+      error: 'Not allowed for your role'
+    });
+
+    const list = await request(app)
+      .get(url())
+      .set(as(f.parent));
+
+    expect(list.status).toBe(200);
+    expect(list.body).toEqual([]);
+  });
+
+  it('FR-M5-05: rejects child PATCH requests with 403', async () => {
+    const created = await add();
+    expect(created.status).toBe(201);
+
+    const res = await request(app)
+      .patch(`${url()}/${created.body.id}`)
+      .set(as(f.childUser))
+      .send({ text: 'Unauthorized change' });
+
+    expect(res.status).toBe(403);
+    expect(res.body).toEqual({
+      error: 'Not allowed for your role'
+    });
+
+    const list = await request(app)
+      .get(url())
+      .set(as(f.parent));
+
+    expect(list.status).toBe(200);
+    expect(list.body).toHaveLength(1);
+    expect(list.body[0].text).toBe(ENTRY.text);
+    expect(list.body[0].isEdited).toBe(false);
+    expect(list.body[0].updatedAt).toBeNull();
+  });
+});
