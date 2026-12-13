@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchWithToken } from '../api';
 import { useAuth } from '../context/AuthContext';
+import StatsWidget from '../components/StatsWidget';
 
 export default function ParentDashboard() {
   const { user, logout } = useAuth();
@@ -38,8 +39,9 @@ export default function ParentDashboard() {
           <Link to={`/children/${child.id}/links`}>Bağlı uzmanlar</Link>
           {' · '}
           <Link to={`/children/${child.id}/documents`}>Belgeler</Link>
-                    {' · '}
+          {' · '}
           <Link to={`/children/${child.id}/summary`}>Yapay zekâ özeti</Link>
+          <StatsWidget childId={child.id} />
         </section>
       ))}
     </div>
