@@ -1,7 +1,7 @@
 # Project Management Plan (PMP)
 
 **Team:** Serpent (Group 11, Section 1)  
-**Last updated:** 2026-11-29
+**Last updated:** 2026-12-13
 
 | Section | Content | Required by | Status |
 |---|---|---|---|
@@ -10,7 +10,7 @@
 | PMP-3 | Progress review: mid-term (v0.1) | Week 7 | Done (status as of 15 Nov; updated at v0.1) |
 | PMP-4 | Progress review: v0.2 | Week 9 | Done (status as of 29 Nov) |
 | PMP-5 | Progress review: final (v1.0) | Week 11 | Not started |
-| PMP-6 | Retrospective | Week 12 | Not started |
+| PMP-6 | Retrospective | Week 11 | Done (13 Dec) |
 
 ---
 
@@ -162,5 +162,24 @@ Two-week sprints aligned with the course schedule.
 
 ## PMP-6. Retrospective
 
-- What worked well in using Jira:
-- What we would do differently:
+Written on 2026-12-13 (Week 11), one week before Release v1.0. The team will add to it after the final evaluation if anything changes.
+
+### What worked well in using Jira
+
+1. **One owner per task, one epic per module.** Every task had a single assignee and belonged to one of the epics M1–M8, SRS, DESIGN or PMP-1 … PMP-6. The board showed at a glance who was responsible for what, and the PMP-2 table matched the board.
+2. **Jira keys everywhere.** Branch names, commit messages and pull request titles start with the Jira key (for example `SCRUM-36-links-api`, "SCRUM-36 Add link/unlink specialist API (#22)"). With squash merging, each task became one commit on `main`, so every change can be traced from the task to the code and back.
+3. **"Done" means merged.** A task moved to Done only after its pull request was merged. The board screenshots in PMP-3 and PMP-4 therefore show the real state of the code.
+4. **Dependencies made visible.** In Sprint 2 the order SCRUM-27 → SCRUM-28 / 26 → SCRUM-36 → SCRUM-48 was written into the weekly plan, so members knew whom they were waiting for. When a shared backend structure was missing, a new task was added (SCRUM-98) instead of doing the work silently.
+5. **Changes to the plan were recorded in Jira.** When the workload was unbalanced, tasks were reassigned (M7 to İlker; SCRUM-51, 91 and 54 to Giray), the end date of Sprint 2 was moved, and each change was also written in the PMP.
+6. **Jira together with protected `main` and CI.** Every pull request needs one approval and passing checks (backend tests, frontend tests and build, and from v0.1 the Playwright E2E tests). Broken code was caught before it reached `main`; for example an `App.jsx` with leftover merge-conflict lines led to a smoke test that now runs on every pull request.
+
+### What we would do differently
+
+1. **Plan the exam weeks.** Almost no work was done from 16 to 29 November and from 6 to 12 December. Because of this, Release v0.1 (Week 8) and Release v0.2 (Week 10) were not delivered on time. We would put the exam weeks into the sprint plan from the start, with smaller goals for those weeks, instead of planning every week at full capacity.
+2. **Shorter sprints.** Two-week sprints were too long for a course with deliverables every week: problems became visible only at the end of the sprint. One-week sprints that end on the Sunday of each deliverable would have matched the course better.
+3. **Keep the board up to date every day.** Tasks were often not moved to "In Progress" when work started; some were moved to Done before the code was merged (SCRUM-50), and others stayed in To Do for a week after their pull request was merged (SCRUM-49, 91). We would check the board and the open pull requests every day and use due dates on tasks, which we did not use.
+4. **Act earlier when a member is silent.** Some tasks (M5 and M7) had not started two weeks after their planned start. We would ask after two days without progress and reassign the task after four, instead of waiting until the deadline.
+5. **Smaller pull requests, merged every day.** Work often arrived on the last day in large batches. This caused stacked pull requests, merge conflicts in shared files such as `App.jsx`, and reviews late at night. We would ask for small pull requests during the week and split shared files earlier, as we did on the backend with the automatic schema and route loaders.
+6. **Review without a bottleneck.** One pull request (PR #18) waited five days for review, and because the rule "the last pusher cannot approve" applied to the project manager too, some pull requests were merged with a bypass. We would name a second reviewer for every pull request.
+7. **Sprint handling in Jira.** Sprint 1 was closed early by mistake and had to be continued as Sprint 1b. We would learn the sprint controls before the first sprint and agree on who starts and closes sprints.
+8. **Record AI tool use as we go.** Some code and documents were written with AI assistants. We would note this in each pull request description from the start, so that the final report can list it exactly.
