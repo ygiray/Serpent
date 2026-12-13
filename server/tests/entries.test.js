@@ -158,3 +158,95 @@ describe('Child access to entries (FR-M5-05)', () => {
     expect(list.body[0].updatedAt).toBeNull();
   });
 });
+
+// SCRUM-76 – Specialist entry access tests (FR-M2-05)
+describe('Unlinked specialist access to entries (FR-M2-05)', () => {
+  const requests = [
+    ['GET', (entryId) => request(app).get(url())],
+    ['POST', (entryId) => request(app).post(url()).send(ENTRY)],
+    ['PATCH', (entryId) => request(app)
+      .patch(`${url()}/${entryId}`)
+      .send({ text: 'Unauthorized change' })],
+  ];
+
+  it.each(requests)('rejects unlinked specialist %s requests with 403', async (_method, send) => {
+    const created = await add();
+    expect(created.status).toBe(201);
+
+    const res = await send(created.body.id)
+      .set(as(f.otherSpecialist));
+
+    expect(res.status).toBe(403);
+    expect(res.body).toEqual({
+      error: 'No access to this child'
+    });
+
+    const list = await request(app)
+      .get(url())
+      .set(as(f.parent));
+
+    expect(list.status).toBe(200);
+    expect(list.body).toHaveLength(1);
+    expect(list.body[0]).toEqual(created.body);
+  });
+});
+
+describe('Revoked specialist access to entries (FR-M2-05)', () => {
+  const requests = [
+    ['GET', (entryId) => request(app).get(url()), 200],
+    ['POST', (entryId) => request(app).post(url()).send(ENTRY), 201],
+    ['PATCH', (entryId) => request(app)
+      .patch(`${url()}/${entryId}`)
+      .send({ text: 'Updated specialist entry' }), 200],
+  ];
+
+  it.each(requests)('rejects specialist %s requests after unlinking', async (_method, send, allowedStatus) => {
+    const auth = as(f.specialist);
+
+    const created = await request(app)
+      .post(url())
+      .set(auth)
+      .send(ENTRY);
+
+    expect(created.status).toBe(201);
+
+    // The linked specialist has access before unlinking.
+    const allowed = await send(created.body.id).set(auth);
+    expect(allowed.status).toBe(allowedStatus);
+
+    const link = db.prepare(
+      'SELECT id FROM specialist_links WHERE childId = ? AND specialistId = ?'
+    ).get(f.childId, f.specialist.id);
+
+    expect(link).toBeDefined();
+
+    // The parent removes the link through the real API.
+    const removed = await request(app)
+      .delete(`/api/children/${f.childId}/links/${link.id}`)
+      .set(as(f.parent));
+
+    expect(removed.status).toBe(204);
+
+    const before = await request(app)
+      .get(url())
+      .set(as(f.parent));
+
+    expect(before.status).toBe(200);
+
+    // The exact same token must now be denied.
+    const denied = await send(created.body.id).set(auth);
+
+    expect(denied.status).toBe(403);
+    expect(denied.body).toEqual({
+      error: 'No access to this child'
+    });
+
+    // Rejected requests must not modify stored entries.
+    const after = await request(app)
+      .get(url())
+      .set(as(f.parent));
+
+    expect(after.status).toBe(200);
+    expect(after.body).toEqual(before.body);
+  });
+});
