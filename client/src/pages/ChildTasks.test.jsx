@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import ChildTasks from './ChildTasks';
 
 vi.mock('../context/AuthContext', () => ({
@@ -51,7 +52,7 @@ describe('ChildTasks', () => {
     });
     vi.stubGlobal('fetch', fetchMock);
 
-    render(<ChildTasks />);
+    render(<MemoryRouter><ChildTasks /></MemoryRouter>);
 
     expect(await screen.findByText('Brush teeth')).toBeInTheDocument();
     expect(screen.getByText('Read a book')).toBeInTheDocument();
@@ -71,7 +72,7 @@ describe('ChildTasks', () => {
     });
     vi.stubGlobal('fetch', fetchMock);
 
-    render(<ChildTasks />);
+    render(<MemoryRouter><ChildTasks /></MemoryRouter>);
 
     fireEvent.click(await screen.findByRole('button', { name: 'Mark as done' }));
 
@@ -92,7 +93,7 @@ describe('ChildTasks', () => {
     });
     vi.stubGlobal('fetch', fetchMock);
 
-    render(<ChildTasks />);
+    render(<MemoryRouter><ChildTasks /></MemoryRouter>);
 
     fireEvent.click(await screen.findByRole('button', { name: 'Mark as done' }));
 
@@ -103,8 +104,16 @@ describe('ChildTasks', () => {
   it('shows an error when no child profile is found', async () => {
     vi.stubGlobal('fetch', vi.fn(() => jsonResponse([])));
 
-    render(<ChildTasks />);
+    render(<MemoryRouter><ChildTasks /></MemoryRouter>);
 
     expect(await screen.findByRole('alert')).toHaveTextContent('No child profile found');
+  });
+
+  it('shows a link to the weekly schedule and a log out button (FR-M1-07, FR-M3-05)', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => [] }));
+    render(<MemoryRouter><ChildTasks /></MemoryRouter>);
+
+    expect(screen.getByRole('link', { name: 'My weekly schedule' })).toHaveAttribute('href', '/events');
+    expect(screen.getByRole('button', { name: 'Log out' })).toBeInTheDocument();
   });
 });

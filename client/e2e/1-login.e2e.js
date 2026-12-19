@@ -25,7 +25,9 @@ test('sends each role to its own dashboard', async ({ page }) => {
 test('keeps a child out of the parent screens', async ({ page }) => {
   await login(page, CHILD, '/child-dashboard');
   await page.goto('/parent-dashboard');
-  await expect(page.getByText('Yetkiniz yok (403)')).toBeVisible();
+  // FR-M1-05: another role's screen sends the child back to their own home screen
+  await expect(page).toHaveURL(/\/child-dashboard/);
+  await expect(page.getByRole('heading', { name: 'My Tasks' })).toBeVisible();
 });
 
 test('logs the parent out', async ({ page }) => {

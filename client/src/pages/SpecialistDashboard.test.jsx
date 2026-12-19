@@ -28,10 +28,12 @@ function renderPage() {
 
 describe('Specialist dashboard', () => {
   it('lists the linked children with links to their pages', async () => {
-    const mockFetch = vi.fn().mockResolvedValue(jsonResponse([
-      { id: 1, name: 'Ali', specialistType: 'teacher' },
-      { id: 2, name: 'Ayşe', specialistType: 'psychologist' },
-    ]));
+    const mockFetch = vi.fn((url) => Promise.resolve(url === '/api/children'
+      ? jsonResponse([
+        { id: 1, name: 'Ali', specialistType: 'teacher' },
+        { id: 2, name: 'Ayşe', specialistType: 'psychologist' },
+      ])
+      : jsonResponse({ weekStart: '2026-12-14', total: { tasks: 2, done: 1, rate: 50 }, byArea: [] })));
     vi.stubGlobal('fetch', mockFetch);
     renderPage();
 
@@ -44,6 +46,9 @@ describe('Specialist dashboard', () => {
     expect(screen.getByRole('link', { name: 'Haftalık takvim' })).toHaveAttribute('href', '/events');
     expect(screen.getByRole('link', { name: 'Görev durumu' })).toHaveAttribute('href', '/tasks/assigned');
     expect(mockFetch.mock.calls[0][0]).toBe('/api/children');
+    // Weekly statistics for each linked child (FR-M7-01)
+    expect(await within(ali).findByText('%50')).toBeInTheDocument();
+    expect(mockFetch.mock.calls.map((c) => c[0])).toContain('/api/children/1/stats');
   });
 
   it('shows a message when no child is linked', async () => {

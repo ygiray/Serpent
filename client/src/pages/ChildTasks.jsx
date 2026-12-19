@@ -1,6 +1,7 @@
 // M4 – Child: my tasks list and mark as done (SCRUM-70)
 // The logged-in child sees their tasks and can mark a pending task as done.
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { fetchWithToken } from '../api';
 import { useAuth } from '../context/AuthContext';
 
@@ -22,7 +23,7 @@ async function readError(res, fallback) {
 }
 
 export default function ChildTasks() {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const [childId, setChildId] = useState(null);
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -96,7 +97,14 @@ export default function ChildTasks() {
   return (
     <div style={{ maxWidth: '640px', margin: '30px auto', padding: '0 16px' }}>
       <h2>My Tasks</h2>
-      {user && <p>Hi {user.name}!</p>}
+      {user && (
+        <p>
+          Hi {user.name}! · <button type="button" onClick={logout}>Log out</button>
+        </p>
+      )}
+      <nav style={{ marginBottom: '16px' }}>
+        <Link to="/events">My weekly schedule</Link>
+      </nav>
 
       {error && (
         <div role="alert" style={{ color: 'red', marginBottom: '10px' }}>
