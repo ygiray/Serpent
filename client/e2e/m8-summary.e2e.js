@@ -50,6 +50,6 @@ test('a child cannot open the summary page', async ({ page }) => {
   await login(page, CHILD, '/child-dashboard');
   await page.goto('/children/1/summary');
 
-  await expect(page.getByText('Yetkiniz yok (403)')).toBeVisible();
+  await expect(page).toHaveURL(/\/child-dashboard/); // sent back to the child's own home (FR-M1-05)
   await expect(page.getByRole('button', { name: 'Bu haftanın özetini oluştur' })).toHaveCount(0);
 });

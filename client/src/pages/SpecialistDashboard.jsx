@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchWithToken } from '../api';
 import { useAuth } from '../context/AuthContext';
+import StatsWidget from '../components/StatsWidget';
 
 const TYPE_LABELS = {
   teacher: 'Öğretmen',
@@ -54,6 +55,7 @@ export default function SpecialistDashboard() {
           <Link to={`/children/${child.id}/documents`}>Belgeler</Link>
           {' · '}
           <Link to={`/children/${child.id}/summary`}>Yapay zekâ özeti</Link>
+          <StatsWidget childId={child.id} />
         </section>
       ))}
     </div>
