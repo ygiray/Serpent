@@ -1,7 +1,7 @@
 # Project Management Plan (PMP)
 
 **Team:** Serpent (Group 11, Section 1)  
-**Last updated:** 2026-12-13
+**Last updated:** 2026-12-19
 
 | Section | Content | Required by | Status |
 |---|---|---|---|
@@ -9,7 +9,7 @@
 | PMP-2 | Work packages (epics) and sprint plan | Week 5 / 6 | Done |
 | PMP-3 | Progress review: mid-term (v0.1) | Week 7 | Done (status as of 15 Nov; updated at v0.1) |
 | PMP-4 | Progress review: v0.2 | Week 9 | Done (status as of 29 Nov) |
-| PMP-5 | Progress review: final (v1.0) | Week 11 | Not started |
+| PMP-5 | Progress review: final (v1.0) | Week 11 | Done late (19 Dec) |
 | PMP-6 | Retrospective | Week 11 | Done (13 Dec) |
 
 ---
@@ -150,13 +150,43 @@ Two-week sprints aligned with the course schedule.
 
 ## PMP-5. Progress Review: Final (v1.0)
 
-**Jira board screenshot:**  
+**Status as of:** 2026-12-19 (Week 12), one day before Release v1.0. This section was due in Week 10 (6 Dec) and was written late; the reasons are in "Changes to the plan" below.
 
-| Epic | Planned for this point | Status (Done / In progress / Not started) |
+**Jira board screenshot:**
+
+![Jira board, Sprint 4, 2026-12-19](img/pmp5-jira-board.png)
+
+**In numbers:**
+
+- **Jira:** 72 of 79 tasks are Done. Sprints 1, 1b, 2 and 3 are closed; Sprint 4 (14–20 Dec) has 15 tasks, 8 Done and 7 open (PMP-5, the M5 end-to-end test, the final SRS/SDD review and two E2E tasks of M1 and M4 whose tests were already written in SCRUM-54).
+- **Releases:** v0.0 (walking skeleton), v0.1 (12 Dec, planned for Week 8), v0.2 (13 Dec, planned for Week 10). v1.0 is planned for 20 Dec as scheduled.
+- **Code:** all eight modules work end to end. More than 60 pull requests were merged through protected `main`, each with passing CI.
+- **Tests:** 180 backend tests (Jest + Supertest), 104 frontend tests (Vitest), 11 Playwright end-to-end tests in CI. Branch coverage is 84 % in the backend and 82 % in the frontend (target 60 %).
+- **Requirements (SRS Section 6):** all 45 Must requirements and all five non-functional requirements are implemented and tested; 5 of 7 Should requirements are complete, 1 is partly done and 1 was not done; none of the 6 Could requirements was started.
+
+| Epic | Planned for this point (v1.0) | Status (Done / In progress / Not started) |
 |---|---|---|
-| | | |
+| SRS, DESIGN | Final versions (Week 10) | Done late – final SRS and SDD with requirement status, test traceability and v1.0 screenshots (SCRUM-102, 19 Dec) |
+| PMP-1 … PMP-4, PMP-6 | All sections | Done |
+| PMP-5 | Final progress review | Done late (this section, 19 Dec) |
+| M1 – Login and roles | Complete, with E2E test | Done – E2E `1-login.e2e.js`; role redirect fixed in SCRUM-101 |
+| M2 – Linking specialists | Complete, with E2E test | Done – E2E `2-linking.e2e.js`; specialist dashboard added in Sprint 3 (SCRUM-100) |
+| M3 – Weekly schedule | Complete, with E2E test | Done – E2E `m3-events.e2e.js`; editing and deleting events (FR-M3-06, Should) not done |
+| M4 – Tasks | Complete, with E2E test | Done – E2E `3-tasks.e2e.js` |
+| M5 – Specialist entries | Complete, with E2E test | Done – API, page and access tests; E2E test (SCRUM-78) in progress, due 19 Dec |
+| M6 – Documents | Complete, with E2E test | Done – end-to-end API test `m6-e2e.test.js` |
+| M7 – Weekly statistics | Complete, with E2E test | Done – end-to-end API test `m7-e2e.test.js`; widget on both dashboards |
+| M8 – Role-based AI summary | Complete, with E2E test | Done – E2E `m8-summary.e2e.js`; mock mode in CI, Gemini mode with a local API key |
 
 **Changes to the plan (if any):**
+
+1. **Second exam period (6–12 Dec).** As in November, almost no work was done during the exam week. The Week 10 deliverables (v0.2, final SRS and SDD, PMP-5) were not delivered on 6 Dec. Release v0.2 was tagged on 13 Dec, the final SRS and SDD and this section on 19 Dec.
+2. **Sprint 2 closed and v0.1 tagged on 12 Dec.** The remaining Sprint 2 work (linked specialists page, AI summary page, first Playwright E2E tests) was merged on 5 and 12 Dec, and v0.1 was tagged on the same day as the Sprint 2 close.
+3. **Sprint 3 shortened to 12–13 Dec and rebalanced.** To catch up, Sprint 3 ran for two days with a fixed deadline (Sunday 13 Dec, 20:00) announced to the team. Tasks were moved to balance the load: M5 entries API (SCRUM-73) and M7 statistics API (SCRUM-43) to Giray, the entries page (SCRUM-75) to Rasül Hakan Fidan. A missing specialist dashboard page was added as a new task (SCRUM-100) because SCRUM-50 had been closed with the API only. All Sprint 3 tasks were merged on 13 Dec and Sprint 3 was closed.
+4. **Sprint 4 (14–20 Dec): end-to-end tests and fixes.** Each module owner wrote the end-to-end test of their module. The E2E tests of M1, M2 and M4 had already been written by the project manager in SCRUM-54 (with the Playwright setup of SCRUM-31 and the M4 test of SCRUM-72); M6 and M7 are tested end to end through the API, not in the browser. The sprint was started in Jira only on 19 Dec, although the work began on 14 Dec.
+5. **Bug fixes found while writing the final SRS (SCRUM-101).** Checking every requirement against the code showed three gaps: another role's page showed an error instead of redirecting (FR-M1-05), the child page had no log out button or schedule link (FR-M1-07, FR-M3-05), and specialists could not see statistics (FR-M7-01). All three were fixed and tested on 19 Dec.
+6. **Scope left out of v1.0.** Editing and deleting events (FR-M3-06, Should), sample records in the seed script (FR-M1-08, partly done) and all Could requirements were left out so that all eight modules could be finished and tested first.
+7. **Use of AI tools.** Parts of the code and documents were written with an AI assistant: the Playwright setup and first E2E tests, the M5 entries API, the M7 statistics API, the v1.0 fixes and the drafts of the final SRS, SDD and PMP-5 (by Giray). Some pull requests of other members were also prepared with an AI assistant. Every change went through a pull request with passing CI, and each member lists their own AI use in the final report.
 
 ---
 
