@@ -9,7 +9,11 @@ export const HOME_BY_ROLE = {
 };
 
 export default function RequireRole({ allowedRoles, children }) {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return null;
+  }
 
   // Giriş yapılmamışsa login sayfasına at
   if (!user) {
@@ -21,6 +25,5 @@ export default function RequireRole({ allowedRoles, children }) {
     return <Navigate to={HOME_BY_ROLE[user.role] || '/login'} replace />;
   }
 
-  // Her şey tamamsa istenen sayfayı (children) göster
   return children;
 }

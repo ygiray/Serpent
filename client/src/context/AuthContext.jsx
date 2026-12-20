@@ -35,15 +35,15 @@ export function AuthProvider({ children }) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password }),
     });
-    
+
     if (!res.ok) {
-      const error = await res.json();
-      throw new Error(error.error || 'Login failed');
+      const error = await res.json().catch(() => ({}));
+      throw new Error(error.error || 'Giriş başarısız');
     }
 
     const data = await res.json();
-    localStorage.setItem('token', data.token); // Token'ı kaydet
-    setUser(data.user); // Kullanıcıyı belleğe al
+    localStorage.setItem('token', data.token);
+    setUser(data.user);
     return data.user;
   };
 
@@ -59,5 +59,4 @@ export function AuthProvider({ children }) {
   );
 }
 
-// Diğer dosyaların kolayca kullanabilmesi için hook
 export const useAuth = () => useContext(AuthContext);
