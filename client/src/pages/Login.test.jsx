@@ -87,16 +87,4 @@ describe('M1 Auth & Role Routing', () => {
 
     expect(await screen.findByText('Çocuk Paneli')).toBeInTheDocument();
   });
-
-  it('redirects already logged-in user away from /login', async () => {
-    localStorage.setItem('token', 'parent-token');
-    vi.spyOn(globalThis, 'fetch').mockResolvedValue({
-      ok: true,
-      json: async () => ({ id: 1, name: 'Veli', role: 'parent' }),
-    });
-
-    renderWithAuth('/login');
-
-    expect(await screen.findByText('Veli Paneli')).toBeInTheDocument();
-  });
 });

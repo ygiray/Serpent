@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { HOME_BY_ROLE } from '../components/RequireRole';
 
@@ -8,13 +8,8 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const { user, login } = useAuth();
+  const { login } = useAuth();
   const navigate = useNavigate();
-
-  // Zaten giriş yapmışsa kendi paneline yönlendir
-  if (user) {
-    return <Navigate to={HOME_BY_ROLE[user.role] || '/'} replace />;
-  }
 
   const handleSubmit = async (e) => {
     e.preventDefault();
